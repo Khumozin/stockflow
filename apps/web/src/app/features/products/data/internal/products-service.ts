@@ -1,7 +1,13 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { catchError, lastValueFrom, throwError } from 'rxjs';
-import { Product, ProductInput, ProductUpdate } from '../product.model';
+import { validateImageFile } from '../../../../shared/utils/image-file';
+import {
+  ImageUploadUrl,
+  Product,
+  ProductInput,
+  ProductUpdate,
+} from '../product.model';
 
 @Service()
 export class ProductsService {
@@ -55,6 +61,48 @@ export class ProductsService {
     return lastValueFrom(
       this.#http
         .delete<void>(`/products/${id}`)
+        .pipe(catchError(this.#toError)),
+    );
+  }
+
+  /**
+   * Uploads a product image: asks the BFF for a presigned URL, sends the file straight to S3,
+   * then tells the BFF to attach it. The file never passes through the BFF.
+   * @param id The product id.
+   * @param file The image file (JPEG, PNG or WebP, at most 2 MB).
+   * @throws Error when the file is invalid, the upload fails, or the backend rejects the image.
+   */
+  async uploadProductImage(id: string, file: File): Promise<void> {
+    const problem = validateImageFile(file);
+    if (problem) {
+      throw new Error(problem);
+    }
+
+    const target = await lastValueFrom(
+      this.#http
+        .post<ImageUploadUrl>(`/products/${id}/image/upload-url`, {
+          contentType: file.type,
+          sizeBytes: file.size,
+        })
+        .pipe(catchError(this.#toError)),
+    );
+
+    // Absolute URL: the base-URL and auth interceptors leave it alone, so no token goes to S3.
+    await lastValueFrom(
+      this.#http
+        .put(target.uploadUrl, file, { headers: { 'Content-Type': file.type } })
+        .pipe(
+          catchError(() =>
+            throwError(
+              () => new Error('Uploading the image to storage failed.'),
+            ),
+          ),
+        ),
+    );
+
+    await lastValueFrom(
+      this.#http
+        .put<void>(`/products/${id}/image`, { objectKey: target.objectKey })
         .pipe(catchError(this.#toError)),
     );
   }
