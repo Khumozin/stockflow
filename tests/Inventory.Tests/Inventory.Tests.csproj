@@ -9,13 +9,27 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="NSubstitute.Analyzers.CSharp" Version="1.0.17">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\services\inventory\StockFlow.Inventory.API\StockFlow.Inventory.API.csproj" />
+    <ProjectReference Include="..\..\services\inventory\StockFlow.Inventory.Application\StockFlow.Inventory.Application.csproj" />
+    <ProjectReference Include="..\..\services\inventory\StockFlow.Inventory.Infrastructure\StockFlow.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\services\inventory\StockFlow.Inventory.Domain\StockFlow.Inventory.Domain.csproj" />
   </ItemGroup>
 
 </Project>

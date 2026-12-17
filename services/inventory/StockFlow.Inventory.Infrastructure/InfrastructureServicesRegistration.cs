@@ -3,6 +3,8 @@ using Amazon.DynamoDBv2;
 using Amazon.Runtime;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StockFlow.Inventory.Application.Contracts.Infrastructure;
+using StockFlow.Inventory.Infrastructure.Repositories;
 
 namespace StockFlow.Inventory.Infrastructure;
 
@@ -13,6 +15,8 @@ public static class InfrastructureServicesRegistration
         IConfiguration configuration)
     {
         services.AddSingleton<IAmazonDynamoDB>(_ => CreateDynamoDbClient(configuration));
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<ISupplierRepository, SupplierRepository>();
         return services;
     }
 
