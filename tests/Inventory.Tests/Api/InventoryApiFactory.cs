@@ -12,6 +12,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
 {
     public ISupplierRepository Suppliers { get; } = Substitute.For<ISupplierRepository>();
 
+    public IProductRepository Products { get; } = Substitute.For<IProductRepository>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Internal:SigningKey", TestTokens.SigningKey);
@@ -19,6 +21,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll<ISupplierRepository>();
             services.AddSingleton(Suppliers);
+            services.RemoveAll<IProductRepository>();
+            services.AddSingleton(Products);
         });
     }
 

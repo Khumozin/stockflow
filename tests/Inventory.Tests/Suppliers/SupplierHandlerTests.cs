@@ -16,6 +16,7 @@ public class SupplierHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 12, 17, 10, 0, 0, TimeSpan.Zero);
 
     private readonly ISupplierRepository _repository = Substitute.For<ISupplierRepository>();
+    private readonly IProductRepository _products = Substitute.For<IProductRepository>();
     private readonly TimeProvider _time = new FixedTimeProvider(Now);
 
     private static CreateSupplierDTO ValidCreate() => new()
@@ -106,10 +107,22 @@ public class SupplierHandlerTests
     public async Task DeleteSupplier_MissingSupplier_ThrowsNotFound()
     {
         _repository.DeleteAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns(false);
-        var handler = new DeleteSupplierCommandHandler(_repository);
+        var handler = new DeleteSupplierCommandHandler(_repository, _products);
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteSupplierCommand { Id = Guid.NewGuid() }, default));
+    }
+
+    [Fact]
+    public async Task DeleteSupplier_SupplierHasProducts_ThrowsConflictAndDoesNotDelete()
+    {
+        var id = Guid.NewGuid();
+        _products.AnyForSupplierAsync(id, Arg.Any<CancellationToken>()).Returns(true);
+        var handler = new DeleteSupplierCommandHandler(_repository, _products);
+
+        await Assert.ThrowsAsync<ConflictException>(() =>
+            handler.Handle(new DeleteSupplierCommand { Id = id }, default));
+        await _repository.DidNotReceive().DeleteAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

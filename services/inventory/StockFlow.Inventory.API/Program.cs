@@ -1,6 +1,7 @@
 using StockFlow.Inventory.API.Middlewares;
 using StockFlow.Inventory.API.Security;
 using StockFlow.Inventory.Application;
+using StockFlow.Inventory.Application.Contracts.Identity;
 using StockFlow.Inventory.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +12,8 @@ builder.Configuration.AddJsonFile("/vault/secrets/appsettings.Secrets.json", opt
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 builder.Services.AddInternalAuthentication(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

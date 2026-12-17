@@ -17,6 +17,7 @@ public static class InfrastructureServicesRegistration
         services.AddSingleton<IAmazonDynamoDB>(_ => CreateDynamoDbClient(configuration));
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISupplierRepository, SupplierRepository>();
+        services.AddSingleton<IProductRepository, ProductRepository>();
         return services;
     }
 

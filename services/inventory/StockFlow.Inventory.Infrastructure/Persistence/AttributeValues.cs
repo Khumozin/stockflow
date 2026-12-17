@@ -10,9 +10,9 @@ internal static class AttributeValues
 
     public static AttributeValue S(Guid value) => new() { S = value.ToString() };
 
-    public static AttributeValue N(int value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };
+    public static AttributeValue Num(int value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };
 
-    public static AttributeValue N(decimal value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };
+    public static AttributeValue Num(decimal value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };
 
     public static AttributeValue Date(DateTime value) => new() { S = value.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture) };
 
