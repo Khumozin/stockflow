@@ -4,6 +4,7 @@ using System.Text.Json;
 using Bff.Tests.Support;
 using Microsoft.IdentityModel.Tokens;
 using NSubstitute;
+using NSubstitute.ClearExtensions;
 using StockFlow.Bff.Clients;
 using StockFlow.Bff.Models;
 
@@ -16,7 +17,7 @@ public class SuppliersEndpointTests : IClassFixture<BffApiFactory>
     public SuppliersEndpointTests(BffApiFactory factory)
     {
         _factory = factory;
-        _factory.Inventory.ClearReceivedCalls();
+        _factory.Inventory.ClearSubstitute();
     }
 
     private static SupplierRequest ValidRequest() => new()

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Inventory.Tests.Support;
 using NSubstitute;
+using NSubstitute.ClearExtensions;
 using StockFlow.Inventory.Application.DTOs;
 using StockFlow.Inventory.Domain.Entities;
 
@@ -15,7 +16,8 @@ public class SuppliersApiTests : IClassFixture<InventoryApiFactory>
     public SuppliersApiTests(InventoryApiFactory factory)
     {
         _factory = factory;
-        _factory.Suppliers.ClearReceivedCalls();
+        _factory.Suppliers.ClearSubstitute();
+        _factory.Products.ClearSubstitute();
     }
 
     private static CreateSupplierDTO ValidCreate() => new()

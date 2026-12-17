@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using NSubstitute;
+using NSubstitute.ClearExtensions;
 using StockFlow.Inventory.Application.Exceptions;
 using StockFlow.Inventory.Application.DTOs;
 using StockFlow.Inventory.Domain.Entities;
@@ -15,8 +16,8 @@ public class ProductsApiTests : IClassFixture<InventoryApiFactory>
     public ProductsApiTests(InventoryApiFactory factory)
     {
         _factory = factory;
-        _factory.Products.ClearReceivedCalls();
-        _factory.Suppliers.ClearReceivedCalls();
+        _factory.Products.ClearSubstitute();
+        _factory.Suppliers.ClearSubstitute();
     }
 
     private static CreateProductDTO ValidCreate(Guid supplierId) => new()
