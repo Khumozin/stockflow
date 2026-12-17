@@ -35,6 +35,12 @@ public class InternalTokenService : IInternalTokenService
         {
             new("sub", user.FindFirst("sub")?.Value ?? string.Empty),
         };
+        // Cognito access tokens carry the sign-in name as "username"; Inventory stores it with each stock movement.
+        if (user.FindFirst("username")?.Value is { Length: > 0 } name)
+        {
+            claims.Add(new Claim("name", name));
+        }
+
         claims.AddRange(user.FindAll("cognito:groups").Select(g => new Claim("role", g.Value)));
 
         var token = new JwtSecurityToken(

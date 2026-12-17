@@ -19,6 +19,7 @@ public static class InfrastructureServicesRegistration
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISupplierRepository, SupplierRepository>();
         services.AddSingleton<IProductRepository, ProductRepository>();
+        services.AddSingleton<IStockMovementRepository, StockMovementRepository>();
         services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
         services.AddSingleton<IImageStorage, S3ImageStorage>();
         return services;

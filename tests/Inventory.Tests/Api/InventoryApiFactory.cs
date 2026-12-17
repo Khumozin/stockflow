@@ -14,6 +14,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
 
     public IProductRepository Products { get; } = Substitute.For<IProductRepository>();
 
+    public IStockMovementRepository Movements { get; } = Substitute.For<IStockMovementRepository>();
+
     public IImageStorage Images { get; } = Substitute.For<IImageStorage>();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -25,6 +27,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(Suppliers);
             services.RemoveAll<IProductRepository>();
             services.AddSingleton(Products);
+            services.RemoveAll<IStockMovementRepository>();
+            services.AddSingleton(Movements);
             services.RemoveAll<IImageStorage>();
             services.AddSingleton(Images);
         });

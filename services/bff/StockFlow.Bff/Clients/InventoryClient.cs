@@ -28,6 +28,10 @@ public interface IInventoryClient
     Task<ImageUploadUrlResponse> CreateProductImageUploadUrlAsync(Guid id, ImageUploadRequest request, CancellationToken ct);
 
     Task ConfirmProductImageAsync(Guid id, ConfirmImageRequest request, CancellationToken ct);
+
+    Task<InventoryStockMovement> AdjustStockAsync(Guid productId, StockAdjustmentRequest request, CancellationToken ct);
+
+    Task<List<InventoryStockMovement>> GetStockMovementsAsync(Guid? productId, int limit, CancellationToken ct);
 }
 
 public class InventoryClient : IInventoryClient
@@ -80,4 +84,14 @@ public class InventoryClient : IInventoryClient
     public async Task ConfirmProductImageAsync(Guid id, ConfirmImageRequest request, CancellationToken ct) =>
         await DownstreamHttp.EnsureSuccessAsync(
             await _http.PutAsJsonAsync($"api/products/{id}/image", request, DownstreamHttp.Json, ct), ct);
+
+    public async Task<InventoryStockMovement> AdjustStockAsync(Guid productId, StockAdjustmentRequest request, CancellationToken ct) =>
+        await DownstreamHttp.ReadAsync<InventoryStockMovement>(
+            await _http.PostAsJsonAsync($"api/products/{productId}/stock-adjustments", request, DownstreamHttp.Json, ct), ct);
+
+    public async Task<List<InventoryStockMovement>> GetStockMovementsAsync(Guid? productId, int limit, CancellationToken ct)
+    {
+        var url = productId is { } id ? $"api/stock-movements?productId={id}&limit={limit}" : $"api/stock-movements?limit={limit}";
+        return await DownstreamHttp.ReadAsync<List<InventoryStockMovement>>(await _http.GetAsync(url, ct), ct);
+    }
 }

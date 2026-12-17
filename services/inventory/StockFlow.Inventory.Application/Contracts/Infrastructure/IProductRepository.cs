@@ -20,6 +20,14 @@ public interface IProductRepository
     /// <returns>False when the product does not exist.</returns>
     Task<bool> UpdateAsync(Product product, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Sets the product quantity and records the movement in one transaction, but only if the quantity
+    /// is still <paramref name="expectedQuantity"/>. This is the optimistic lock that stops two
+    /// concurrent adjustments from overwriting each other.
+    /// </summary>
+    /// <exception cref="Exceptions.ConflictException">The quantity changed since it was read.</exception>
+    Task AdjustStockAsync(Guid productId, int expectedQuantity, int newQuantity, DateTime updatedAt, StockMovement movement, CancellationToken cancellationToken);
+
     /// <summary>Stores the image key without touching any other field.</summary>
     /// <returns>The previous key, or null when the product does not exist.</returns>
     Task<ImageKeyChange?> SetImageKeyAsync(Guid id, string imageKey, DateTime updatedAt, CancellationToken cancellationToken);

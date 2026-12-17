@@ -23,6 +23,7 @@ internal static class StockMovementItems
         ["QuantityAfter"] = Num(movement.QuantityAfter),
         ["Reason"] = S(movement.Reason),
         ["CreatedBy"] = S(movement.CreatedBy),
+        ["CreatedByName"] = S(movement.CreatedByName),
         ["CreatedAt"] = Date(movement.CreatedAt),
         ["UpdatedAt"] = Date(movement.UpdatedAt),
     };
@@ -36,6 +37,7 @@ internal static class StockMovementItems
         QuantityAfter = item.GetInt("QuantityAfter"),
         Reason = item.GetString("Reason"),
         CreatedBy = item.GetString("CreatedBy"),
+        CreatedByName = item.GetString("CreatedByName"),
         CreatedAt = item.GetDate("CreatedAt"),
         UpdatedAt = item.GetDate("UpdatedAt"),
     };

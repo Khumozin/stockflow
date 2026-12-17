@@ -135,6 +135,52 @@ public class ProductRepository : IProductRepository
         }
     }
 
+    public async Task AdjustStockAsync(
+        Guid productId,
+        int expectedQuantity,
+        int newQuantity,
+        DateTime updatedAt,
+        StockMovement movement,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _dynamoDb.TransactWriteItemsAsync(
+                new TransactWriteItemsRequest
+                {
+                    TransactItems =
+                    [
+                        new TransactWriteItem
+                        {
+                            Update = new Update
+                            {
+                                TableName = TableNames.Products,
+                                Key = new Dictionary<string, AttributeValue> { ["Id"] = S(productId) },
+                                UpdateExpression = "SET Quantity = :new, UpdatedAt = :updated",
+                                // Fails if the product is gone or the quantity moved since it was read.
+                                ConditionExpression = "attribute_exists(Id) AND Quantity = :expected",
+                                ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                                {
+                                    [":new"] = Num(newQuantity),
+                                    [":expected"] = Num(expectedQuantity),
+                                    [":updated"] = Date(updatedAt),
+                                },
+                            },
+                        },
+                        new TransactWriteItem
+                        {
+                            Put = new Put { TableName = TableNames.StockMovements, Item = StockMovementItems.ToItem(movement) },
+                        },
+                    ],
+                },
+                cancellationToken);
+        }
+        catch (TransactionCanceledException ex) when (ex.CancellationReasons?.Count > 0 && ex.CancellationReasons[0].Code == "ConditionalCheckFailed")
+        {
+            throw new ConflictException("The stock level changed while you were adjusting it. Please refresh and try again.");
+        }
+    }
+
     public async Task<ImageKeyChange?> SetImageKeyAsync(Guid id, string imageKey, DateTime updatedAt, CancellationToken cancellationToken)
     {
         try

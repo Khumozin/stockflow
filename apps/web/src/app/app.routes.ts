@@ -24,6 +24,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/products/products.routes'),
       },
       {
+        path: 'inventory',
+        loadChildren: () => import('./features/inventory/inventory.routes'),
+      },
+      {
         path: 'suppliers',
         canActivate: [roleGuard('Admin')],
         loadChildren: () => import('./features/suppliers/suppliers.routes'),

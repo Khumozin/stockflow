@@ -56,6 +56,11 @@ public class ExceptionMiddleware
                 details.ErrorType = nameof(NotFoundException);
                 details.ErrorMessage = notFoundException.Message;
                 break;
+            case ForbiddenException forbiddenException:
+                statusCode = HttpStatusCode.Forbidden;
+                details.ErrorType = nameof(ForbiddenException);
+                details.ErrorMessage = forbiddenException.Message;
+                break;
             case ConflictException conflictException:
                 statusCode = HttpStatusCode.Conflict;
                 details.ErrorType = nameof(ConflictException);

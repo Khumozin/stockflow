@@ -14,4 +14,9 @@ public class HttpCurrentUser : ICurrentUser
     public string UserId =>
         _httpContextAccessor.HttpContext?.User.FindFirst("sub")?.Value
         ?? throw new InvalidOperationException("No authenticated user on the current request.");
+
+    public string UserName =>
+        _httpContextAccessor.HttpContext?.User.FindFirst("name")?.Value is { Length: > 0 } name ? name : UserId;
+
+    public bool IsAdmin => _httpContextAccessor.HttpContext?.User.IsInRole("Admin") ?? false;
 }

@@ -65,6 +65,7 @@ public class CreateProductCommandHandler : IRequestHandler<CreateProductCommand,
                 QuantityAfter = product.Quantity,
                 Reason = "Initial stock",
                 CreatedBy = _currentUser.UserId,
+                CreatedByName = _currentUser.UserName,
                 CreatedAt = now,
                 UpdatedAt = now,
             }

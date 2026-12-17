@@ -19,4 +19,7 @@ public class StockMovement : BaseDomainEntity
     public int QuantityAfter { get; set; }
     public string Reason { get; set; } = string.Empty;
     public string CreatedBy { get; set; } = string.Empty;
+
+    /// <summary>Display name of the user at the time, so history stays readable without a user lookup.</summary>
+    public string CreatedByName { get; set; } = string.Empty;
 }
