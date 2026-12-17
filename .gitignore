@@ -1,0 +1,30 @@
+# Secrets
+.env
+*.Secrets.json
+appsettings.Secrets.json
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+coverage/
+*.DotSettings.user
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+.nx/
+apps/web/public/config.local.json
+
+# IDE / OS
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Local data
+.data/
+minio-data/
