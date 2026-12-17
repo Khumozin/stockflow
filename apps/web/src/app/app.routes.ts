@@ -20,6 +20,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard'),
       },
       {
+        path: 'products',
+        loadChildren: () => import('./features/products/products.routes'),
+      },
+      {
         path: 'suppliers',
         canActivate: [roleGuard('Admin')],
         loadChildren: () => import('./features/suppliers/suppliers.routes'),
