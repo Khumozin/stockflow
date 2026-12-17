@@ -1,0 +1,7 @@
+{
+  "APP_BFF_API_URL": "http://localhost:5001/api",
+  "COGNITO_DOMAIN": "",
+  "COGNITO_CLIENT_ID": "",
+  "COGNITO_REDIRECT_URI": "http://localhost:4200/auth/callback",
+  "COGNITO_LOGOUT_URI": "http://localhost:4200/login"
+}
