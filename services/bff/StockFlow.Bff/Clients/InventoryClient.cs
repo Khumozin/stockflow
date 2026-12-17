@@ -14,6 +14,16 @@ public interface IInventoryClient
     Task UpdateSupplierAsync(Guid id, SupplierRequest request, CancellationToken ct);
 
     Task DeleteSupplierAsync(Guid id, CancellationToken ct);
+
+    Task<List<InventoryProduct>> GetProductsAsync(CancellationToken ct);
+
+    Task<InventoryProduct> GetProductAsync(Guid id, CancellationToken ct);
+
+    Task<CommandResponse> CreateProductAsync(CreateProductRequest request, CancellationToken ct);
+
+    Task UpdateProductAsync(Guid id, UpdateProductRequest request, CancellationToken ct);
+
+    Task DeleteProductAsync(Guid id, CancellationToken ct);
 }
 
 public class InventoryClient : IInventoryClient
@@ -41,4 +51,21 @@ public class InventoryClient : IInventoryClient
 
     public async Task DeleteSupplierAsync(Guid id, CancellationToken ct) =>
         await DownstreamHttp.EnsureSuccessAsync(await _http.DeleteAsync($"api/suppliers/{id}", ct), ct);
+
+    public async Task<List<InventoryProduct>> GetProductsAsync(CancellationToken ct) =>
+        await DownstreamHttp.ReadAsync<List<InventoryProduct>>(await _http.GetAsync("api/products", ct), ct);
+
+    public async Task<InventoryProduct> GetProductAsync(Guid id, CancellationToken ct) =>
+        await DownstreamHttp.ReadAsync<InventoryProduct>(await _http.GetAsync($"api/products/{id}", ct), ct);
+
+    public async Task<CommandResponse> CreateProductAsync(CreateProductRequest request, CancellationToken ct) =>
+        await DownstreamHttp.ReadAsync<CommandResponse>(
+            await _http.PostAsJsonAsync("api/products", request, DownstreamHttp.Json, ct), ct);
+
+    public async Task UpdateProductAsync(Guid id, UpdateProductRequest request, CancellationToken ct) =>
+        await DownstreamHttp.EnsureSuccessAsync(
+            await _http.PutAsJsonAsync($"api/products/{id}", request, DownstreamHttp.Json, ct), ct);
+
+    public async Task DeleteProductAsync(Guid id, CancellationToken ct) =>
+        await DownstreamHttp.EnsureSuccessAsync(await _http.DeleteAsync($"api/products/{id}", ct), ct);
 }
