@@ -1,0 +1,15 @@
+import { Directive } from '@angular/core';
+import { classes } from '@stockflow/helm/utils';
+
+@Directive({
+  selector: '[hlmFieldContent],hlm-field-content',
+  exportAs: 'hlmFieldContent',
+  host: { 'data-slot': 'field-content' },
+})
+export class HlmFieldContent {
+  constructor() {
+    classes(
+      () => 'group/field-content flex flex-1 flex-col gap-0.5 leading-snug',
+    );
+  }
+}

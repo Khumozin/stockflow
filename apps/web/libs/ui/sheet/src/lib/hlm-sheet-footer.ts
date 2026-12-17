@@ -1,0 +1,13 @@
+import { Directive } from '@angular/core';
+import { classes } from '@stockflow/helm/utils';
+
+@Directive({
+  selector: '[hlmSheetFooter],hlm-sheet-footer',
+  exportAs: 'hlmSheetFooter',
+  host: { 'data-slot': 'sheet-footer' },
+})
+export class HlmSheetFooter {
+  constructor() {
+    classes(() => 'mt-auto flex flex-col gap-2 p-4');
+  }
+}

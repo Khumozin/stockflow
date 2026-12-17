@@ -1,0 +1,13 @@
+import { Directive } from '@angular/core';
+import { classes } from '@stockflow/helm/utils';
+
+@Directive({
+  selector: '[hlmSheetHeader],hlm-sheet-header',
+  exportAs: 'hlmSheetHeader',
+  host: { 'data-slot': 'sheet-header' },
+})
+export class HlmSheetHeader {
+  constructor() {
+    classes(() => 'flex flex-col gap-0.5 p-4');
+  }
+}
