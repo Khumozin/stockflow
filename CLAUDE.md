@@ -15,14 +15,14 @@ No Kafka, RabbitMQ, Redis, CloudFront, EKS, RDS, NgRx, AutoMapper, YARP, generic
 
 ## Angular rules
 - Strict TS. No `any` (use `unknown`). Standalone only, never write `standalone: true`.
-- Every component: `changeDetection: ChangeDetectionStrategy.OnPush`. Zoneless.
+- Zoneless. OnPush is the Angular 22 default: do NOT set `changeDetection` explicitly. `apps/web/CLAUDE.md` is authoritative for Angular and wins over PROMPT.md on conflicts.
 - `inject()` only. `input()`, `input.required()`, `output()`, `computed()`. No `@HostBinding`/`@HostListener`: use `host: {}`.
 - No `ngClass`/`ngStyle`. No signal `mutate`. `@if/@for/@switch` only.
 - Lazy load every feature route. Routed and dialog components: `export default class`. Route files: `export default PRODUCTS_ROUTES`.
 - Files without type suffix: `products.ts`, `product-form.ts`, `products-service.ts`, `product.model.ts`, `stock-level-pipe.ts`. Classes: `Products`, `ProductsService`. Selector prefix `app-`.
 - Inline `template` and `styles: ''`. Layout classes in `host: { class }`. Template members `protected`; injected/internal `private readonly _x`; services use `readonly #http = inject(HttpClient)`.
-- Singleton services `providedIn: 'root'`. Data services return `Promise<T>` via `lastValueFrom`, pipe `catchError` to `new Error(e.error.errorMessage)`, JSDoc on public methods.
-- Server state: TanStack Query. Lists extend `BaseEntityList<T>`. Dialogs extend `BaseAddDialog<T>`/`BaseEditDialog<T>`. Forms: `NonNullableFormBuilder`, sub-form with `ControlContainer` pattern.
+- Singleton services use the `@Service` decorator (Angular 22), not `@Injectable({ providedIn: 'root' })`. Data services return `Promise<T>` via `lastValueFrom`, pipe `catchError` to `new Error(e.error.errorMessage)`, JSDoc on public methods.
+- Server state: TanStack Query. Lists extend `BaseEntityList<T>`. Dialogs extend `BaseAddDialog<T>`/`BaseEditDialog<T>`. Forms: reactive forms with `NonNullableFormBuilder` (Spartan dialogs/sub-form pattern), sub-form with `ControlContainer` pattern.
 - Spartan helm in `libs/ui`, alias `@spartan-ng/helm/<component>`, import via `Hlm*Imports`. Check https://spartan.ng/components before using a component.
 - Runtime config `public/config.json` via `provideAppInitializer`; `baseUrlInterceptor` prefixes BFF URL. No `environment.ts` for API URLs. No secrets in the frontend. No tokens in localStorage.
 - Money `Intl.NumberFormat('en-ZA', {style:'currency', currency:'ZAR'})`; dates `en-ZA`, 24h.
