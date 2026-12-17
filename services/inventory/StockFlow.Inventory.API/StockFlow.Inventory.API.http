@@ -1,6 +1,10 @@
-@StockFlow.Inventory.API_HostAddress = http://localhost:5198
+@host = http://localhost:5002
+# Internal services only accept tokens minted by the BFF. For local testing, create a JWT
+# (HS256, iss=stockflow-bff, aud=stockflow-inventory, role=Admin) signed with Internal:SigningKey.
+@token = <internal-jwt>
 
-GET {{StockFlow.Inventory.API_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{host}}/health/live
 
 ###
+
+GET {{host}}/health/ready

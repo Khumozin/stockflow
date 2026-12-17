@@ -4,6 +4,12 @@
     <ProjectReference Include="..\StockFlow.Payment.Application\StockFlow.Payment.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.DynamoDBv2" Version="4.1.100" />
+    <PackageReference Include="AWSSDK.Extensions.NETCore.Setup" Version="4.1.100" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
