@@ -1,4 +1,5 @@
 using StockFlow.Bff.Clients;
+using Microsoft.AspNetCore.Mvc;
 using StockFlow.Bff.Middlewares;
 using StockFlow.Bff.Security;
 
@@ -9,7 +10,19 @@ builder.Configuration.AddJsonFile("/vault/secrets/appsettings.Secrets.json", opt
 
 builder.Services.AddCognitoAuthentication(builder.Configuration);
 builder.Services.AddDownstreamClients(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+        // Keep one error envelope for the frontend instead of ProblemDetails.
+        options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(new ErrorDetails
+        {
+            ErrorType = "ValidationException",
+            ErrorMessage = "Validation failed.",
+            Errors = context.ModelState.Values
+                .SelectMany(v => v.Errors)
+                .Select(e => e.ErrorMessage)
+                .Where(m => !string.IsNullOrWhiteSpace(m))
+                .ToList(),
+        }));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddHealthChecks();
