@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using NSubstitute;
 using NSubstitute.ClearExtensions;
+using StockFlow.Inventory.Application.Contracts.Infrastructure;
 using StockFlow.Inventory.Application.Exceptions;
 using StockFlow.Inventory.Application.DTOs;
 using StockFlow.Inventory.Domain.Entities;
@@ -18,6 +19,7 @@ public class ProductsApiTests : IClassFixture<InventoryApiFactory>
         _factory = factory;
         _factory.Products.ClearSubstitute();
         _factory.Suppliers.ClearSubstitute();
+        _factory.Images.ClearSubstitute();
     }
 
     private static CreateProductDTO ValidCreate(Guid supplierId) => new()
@@ -90,5 +92,58 @@ public class ProductsApiTests : IClassFixture<InventoryApiFactory>
         var response = await _factory.CreateClientFor("Admin").DeleteAsync($"/api/suppliers/{Guid.NewGuid()}");
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostImageUploadUrl_StaffToken_Returns403()
+    {
+        var response = await _factory.CreateClientFor("Staff")
+            .PostAsJsonAsync($"/api/products/{Guid.NewGuid()}/image/upload-url", new { contentType = "image/png", sizeBytes = 100 });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostImageUploadUrl_AdminWithBadType_Returns400WithErrors()
+    {
+        var id = Guid.NewGuid();
+        _factory.Products.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(new Product { Id = id });
+
+        var response = await _factory.CreateClientFor("Admin")
+            .PostAsJsonAsync($"/api/products/{id}/image/upload-url", new { contentType = "image/gif", sizeBytes = 100 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("Content Type must be image/jpeg, image/png or image/webp.", body.GetProperty("errors").EnumerateArray().Select(e => e.GetString()));
+    }
+
+    [Fact]
+    public async Task PostImageUploadUrl_AdminWithValidRequest_ReturnsSignedUrlAndKey()
+    {
+        var id = Guid.NewGuid();
+        _factory.Products.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(new Product { Id = id });
+        _factory.Images.CreateUploadTargetAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>())
+            .Returns(new ImageUploadTarget("https://s3.test/put", DateTime.UtcNow.AddMinutes(5)));
+
+        var response = await _factory.CreateClientFor("Admin")
+            .PostAsJsonAsync($"/api/products/{id}/image/upload-url", new { contentType = "image/png", sizeBytes = 100 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ImageUploadUrlDTO>();
+        Assert.Equal("https://s3.test/put", body!.UploadUrl);
+        Assert.StartsWith($"products/{id}/", body.ObjectKey);
+    }
+
+    [Fact]
+    public async Task PutImage_ObjectNotUploaded_Returns400()
+    {
+        var id = Guid.NewGuid();
+        _factory.Products.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(new Product { Id = id });
+        _factory.Images.GetInfoAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns((StoredImageInfo?)null);
+
+        var response = await _factory.CreateClientFor("Admin")
+            .PutAsJsonAsync($"/api/products/{id}/image", new { objectKey = $"products/{id}/missing.png" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }

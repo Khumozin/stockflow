@@ -63,3 +63,26 @@ public class CreateProductRequest : UpdateProductRequest
     [Range(0, int.MaxValue, ErrorMessage = "Quantity must not be negative.")]
     public int Quantity { get; set; }
 }
+
+public class ImageUploadRequest
+{
+    [Required(ErrorMessage = "Content Type is required.")]
+    public string ContentType { get; set; } = string.Empty;
+
+    [Range(1, 2 * 1024 * 1024, ErrorMessage = "Size must be between 1 byte and 2 MB.")]
+    public long SizeBytes { get; set; }
+}
+
+public class ImageUploadUrlResponse
+{
+    public string UploadUrl { get; set; } = string.Empty;
+    public string ObjectKey { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+}
+
+public class ConfirmImageRequest
+{
+    [Required(ErrorMessage = "Object Key is required.")]
+    [StringLength(300, ErrorMessage = "Object Key must not exceed 300 characters.")]
+    public string ObjectKey { get; set; } = string.Empty;
+}

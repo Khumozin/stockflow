@@ -20,6 +20,10 @@ public interface IProductRepository
     /// <returns>False when the product does not exist.</returns>
     Task<bool> UpdateAsync(Product product, CancellationToken cancellationToken);
 
+    /// <summary>Stores the image key without touching any other field.</summary>
+    /// <returns>The previous key, or null when the product does not exist.</returns>
+    Task<ImageKeyChange?> SetImageKeyAsync(Guid id, string imageKey, DateTime updatedAt, CancellationToken cancellationToken);
+
     /// <summary>Deletes the product and releases its SKU.</summary>
     /// <returns>False when the product does not exist.</returns>
     Task<bool> DeleteAsync(Product product, CancellationToken cancellationToken);

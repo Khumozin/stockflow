@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using StockFlow.Inventory.Application.Contracts.Infrastructure;
 using StockFlow.Inventory.Infrastructure.Repositories;
+using StockFlow.Inventory.Infrastructure.Storage;
 
 namespace StockFlow.Inventory.Infrastructure;
 
@@ -18,6 +19,8 @@ public static class InfrastructureServicesRegistration
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<ISupplierRepository, SupplierRepository>();
         services.AddSingleton<IProductRepository, ProductRepository>();
+        services.Configure<S3Options>(configuration.GetSection(S3Options.SectionName));
+        services.AddSingleton<IImageStorage, S3ImageStorage>();
         return services;
     }
 

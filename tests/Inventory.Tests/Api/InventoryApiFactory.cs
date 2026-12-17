@@ -14,6 +14,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
 
     public IProductRepository Products { get; } = Substitute.For<IProductRepository>();
 
+    public IImageStorage Images { get; } = Substitute.For<IImageStorage>();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Internal:SigningKey", TestTokens.SigningKey);
@@ -23,6 +25,8 @@ public class InventoryApiFactory : WebApplicationFactory<Program>
             services.AddSingleton(Suppliers);
             services.RemoveAll<IProductRepository>();
             services.AddSingleton(Products);
+            services.RemoveAll<IImageStorage>();
+            services.AddSingleton(Images);
         });
     }
 

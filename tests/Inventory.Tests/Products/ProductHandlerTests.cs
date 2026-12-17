@@ -1,4 +1,5 @@
 using Inventory.Tests.Support;
+using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using StockFlow.Inventory.Application.Contracts.Identity;
 using StockFlow.Inventory.Application.Contracts.Infrastructure;
@@ -17,6 +18,7 @@ public class ProductHandlerTests
 
     private readonly IProductRepository _products = Substitute.For<IProductRepository>();
     private readonly ISupplierRepository _suppliers = Substitute.For<ISupplierRepository>();
+    private readonly IImageStorage _images = Substitute.For<IImageStorage>();
     private readonly ICurrentUser _user = Substitute.For<ICurrentUser>();
     private readonly TimeProvider _time = new FixedTimeProvider(Now);
 
@@ -149,7 +151,7 @@ public class ProductHandlerTests
     public async Task DeleteProduct_MissingProduct_ThrowsNotFound()
     {
         _products.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Product?)null);
-        var handler = new DeleteProductCommandHandler(_products);
+        var handler = new DeleteProductCommandHandler(_products, _images, NullLogger<DeleteProductCommandHandler>.Instance);
 
         await Assert.ThrowsAsync<NotFoundException>(() =>
             handler.Handle(new DeleteProductCommand { Id = Guid.NewGuid() }, default));
@@ -161,7 +163,34 @@ public class ProductHandlerTests
         var existing = new Product { Id = Guid.NewGuid(), Sku = "X" };
         _products.GetByIdAsync(existing.Id, Arg.Any<CancellationToken>()).Returns(existing);
         _products.DeleteAsync(existing, Arg.Any<CancellationToken>()).Returns(true);
-        var handler = new DeleteProductCommandHandler(_products);
+        var handler = new DeleteProductCommandHandler(_products, _images, NullLogger<DeleteProductCommandHandler>.Instance);
+
+        await handler.Handle(new DeleteProductCommand { Id = existing.Id }, default);
+
+        await _products.Received(1).DeleteAsync(existing, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteProduct_ProductWithImage_DeletesTheImageToo()
+    {
+        var existing = new Product { Id = Guid.NewGuid(), Sku = "X", ImageKey = "products/abc/1.png" };
+        _products.GetByIdAsync(existing.Id, Arg.Any<CancellationToken>()).Returns(existing);
+        _products.DeleteAsync(existing, Arg.Any<CancellationToken>()).Returns(true);
+        var handler = new DeleteProductCommandHandler(_products, _images, NullLogger<DeleteProductCommandHandler>.Instance);
+
+        await handler.Handle(new DeleteProductCommand { Id = existing.Id }, default);
+
+        await _images.Received(1).DeleteAsync("products/abc/1.png", Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task DeleteProduct_ImageDeletionFails_StillSucceeds()
+    {
+        var existing = new Product { Id = Guid.NewGuid(), Sku = "X", ImageKey = "products/abc/1.png" };
+        _products.GetByIdAsync(existing.Id, Arg.Any<CancellationToken>()).Returns(existing);
+        _products.DeleteAsync(existing, Arg.Any<CancellationToken>()).Returns(true);
+        _images.DeleteAsync(Arg.Any<string>(), Arg.Any<CancellationToken>()).Returns<Task>(_ => throw new InvalidOperationException("s3 down"));
+        var handler = new DeleteProductCommandHandler(_products, _images, NullLogger<DeleteProductCommandHandler>.Instance);
 
         await handler.Handle(new DeleteProductCommand { Id = existing.Id }, default);
 

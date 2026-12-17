@@ -135,6 +135,34 @@ public class ProductRepository : IProductRepository
         }
     }
 
+    public async Task<ImageKeyChange?> SetImageKeyAsync(Guid id, string imageKey, DateTime updatedAt, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var response = await _dynamoDb.UpdateItemAsync(
+                new UpdateItemRequest
+                {
+                    TableName = TableNames.Products,
+                    Key = new Dictionary<string, AttributeValue> { ["Id"] = S(id) },
+                    UpdateExpression = "SET ImageKey = :key, UpdatedAt = :updated",
+                    ConditionExpression = "attribute_exists(Id)",
+                    ExpressionAttributeValues = new Dictionary<string, AttributeValue>
+                    {
+                        [":key"] = S(imageKey),
+                        [":updated"] = Date(updatedAt),
+                    },
+                    ReturnValues = ReturnValue.UPDATED_OLD,
+                },
+                cancellationToken);
+
+            return new ImageKeyChange(response.Attributes.TryGetValue("ImageKey", out var previous) ? previous.S : null);
+        }
+        catch (ConditionalCheckFailedException)
+        {
+            return null;
+        }
+    }
+
     public async Task<bool> DeleteAsync(Product product, CancellationToken cancellationToken)
     {
         try

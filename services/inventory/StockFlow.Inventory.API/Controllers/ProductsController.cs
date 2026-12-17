@@ -68,4 +68,19 @@ public class ProductsController : ControllerBase
         await _mediator.Send(new DeleteProductCommand { Id = id });
         return NoContent();
     }
+
+    [HttpPost("{id:guid}/image/upload-url")]
+    [Authorize(Policy = Policies.AdminOnly)]
+    public async Task<ActionResult<ImageUploadUrlDTO>> PostImageUploadUrl(Guid id, [FromBody] ImageUploadRequestDTO request)
+    {
+        return Ok(await _mediator.Send(new CreateProductImageUploadUrlCommand { ProductId = id, ImageUploadRequestDto = request }));
+    }
+
+    [HttpPut("{id:guid}/image")]
+    [Authorize(Policy = Policies.AdminOnly)]
+    public async Task<IActionResult> PutImage(Guid id, [FromBody] ConfirmProductImageDTO request)
+    {
+        await _mediator.Send(new ConfirmProductImageCommand { ProductId = id, ConfirmProductImageDto = request });
+        return NoContent();
+    }
 }

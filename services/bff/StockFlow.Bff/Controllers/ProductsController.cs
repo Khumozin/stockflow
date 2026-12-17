@@ -62,6 +62,20 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Returns a presigned S3 URL. The browser uploads the file straight to S3; it never passes through here.</summary>
+    [HttpPost("{id:guid}/image/upload-url")]
+    [Authorize(Policy = CognitoAuthenticationExtensions.AdminOnly)]
+    public async Task<ActionResult<ImageUploadUrlResponse>> PostImageUploadUrl(Guid id, [FromBody] ImageUploadRequest request, CancellationToken ct) =>
+        Ok(await _inventory.CreateProductImageUploadUrlAsync(id, request, ct));
+
+    [HttpPut("{id:guid}/image")]
+    [Authorize(Policy = CognitoAuthenticationExtensions.AdminOnly)]
+    public async Task<IActionResult> PutImage(Guid id, [FromBody] ConfirmImageRequest request, CancellationToken ct)
+    {
+        await _inventory.ConfirmProductImageAsync(id, request, ct);
+        return NoContent();
+    }
+
     private static ProductResponse ToResponse(InventoryProduct product, IReadOnlyDictionary<Guid, string> supplierNames) => new()
     {
         Id = product.Id,

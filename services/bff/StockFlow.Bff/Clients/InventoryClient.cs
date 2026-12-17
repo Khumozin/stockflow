@@ -24,6 +24,10 @@ public interface IInventoryClient
     Task UpdateProductAsync(Guid id, UpdateProductRequest request, CancellationToken ct);
 
     Task DeleteProductAsync(Guid id, CancellationToken ct);
+
+    Task<ImageUploadUrlResponse> CreateProductImageUploadUrlAsync(Guid id, ImageUploadRequest request, CancellationToken ct);
+
+    Task ConfirmProductImageAsync(Guid id, ConfirmImageRequest request, CancellationToken ct);
 }
 
 public class InventoryClient : IInventoryClient
@@ -68,4 +72,12 @@ public class InventoryClient : IInventoryClient
 
     public async Task DeleteProductAsync(Guid id, CancellationToken ct) =>
         await DownstreamHttp.EnsureSuccessAsync(await _http.DeleteAsync($"api/products/{id}", ct), ct);
+
+    public async Task<ImageUploadUrlResponse> CreateProductImageUploadUrlAsync(Guid id, ImageUploadRequest request, CancellationToken ct) =>
+        await DownstreamHttp.ReadAsync<ImageUploadUrlResponse>(
+            await _http.PostAsJsonAsync($"api/products/{id}/image/upload-url", request, DownstreamHttp.Json, ct), ct);
+
+    public async Task ConfirmProductImageAsync(Guid id, ConfirmImageRequest request, CancellationToken ct) =>
+        await DownstreamHttp.EnsureSuccessAsync(
+            await _http.PutAsJsonAsync($"api/products/{id}/image", request, DownstreamHttp.Json, ct), ct);
 }

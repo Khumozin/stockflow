@@ -83,4 +83,50 @@ public class ProductsEndpointTests : IClassFixture<BffApiFactory>
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(downstream, await response.Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task PostImageUploadUrl_AdminToken_ReturnsDownstreamSignedUrl()
+    {
+        var id = Guid.NewGuid();
+        _factory.Inventory.CreateProductImageUploadUrlAsync(id, Arg.Any<ImageUploadRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new ImageUploadUrlResponse { UploadUrl = "https://s3.test/put", ObjectKey = $"products/{id}/a.png" });
+
+        var response = await _factory.CreateClientFor("Admin")
+            .PostAsJsonAsync($"/api/products/{id}/image/upload-url", new { contentType = "image/png", sizeBytes = 1000 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ImageUploadUrlResponse>();
+        Assert.Equal("https://s3.test/put", body!.UploadUrl);
+    }
+
+    [Fact]
+    public async Task PostImageUploadUrl_OversizedFile_Returns400WithoutCallingDownstream()
+    {
+        var response = await _factory.CreateClientFor("Admin")
+            .PostAsJsonAsync($"/api/products/{Guid.NewGuid()}/image/upload-url", new { contentType = "image/png", sizeBytes = 3 * 1024 * 1024 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await _factory.Inventory.DidNotReceiveWithAnyArgs().CreateProductImageUploadUrlAsync(default, default!, default);
+    }
+
+    [Fact]
+    public async Task PutImage_StaffToken_Returns403()
+    {
+        var response = await _factory.CreateClientFor("Staff")
+            .PutAsJsonAsync($"/api/products/{Guid.NewGuid()}/image", new { objectKey = "products/x/a.png" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PutImage_AdminToken_Returns204AndForwardsTheKey()
+    {
+        var id = Guid.NewGuid();
+
+        var response = await _factory.CreateClientFor("Admin")
+            .PutAsJsonAsync($"/api/products/{id}/image", new { objectKey = $"products/{id}/a.png" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        await _factory.Inventory.Received(1).ConfirmProductImageAsync(id, Arg.Is<ConfirmImageRequest>(r => r.ObjectKey == $"products/{id}/a.png"), Arg.Any<CancellationToken>());
+    }
 }

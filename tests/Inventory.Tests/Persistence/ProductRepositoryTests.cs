@@ -170,4 +170,32 @@ public class ProductRepositoryTests : IAsyncLifetime
         Assert.True(await _repository.AnyForSupplierAsync(product.SupplierId, default));
         Assert.False(await _repository.AnyForSupplierAsync(Guid.NewGuid(), default));
     }
+
+    [DynamoDbFact]
+    public async Task SetImageKeyAsync_FirstThenSecond_ReturnsPreviousKeyAndKeepsOtherFields()
+    {
+        var product = NewProduct(quantity: 4);
+        await _repository.AddAsync(product, null, default);
+        var updatedAt = product.UpdatedAt.AddMinutes(10);
+
+        var first = await _repository.SetImageKeyAsync(product.Id, "products/a/1.png", updatedAt, default);
+        var second = await _repository.SetImageKeyAsync(product.Id, "products/a/2.png", updatedAt, default);
+
+        Assert.NotNull(first);
+        Assert.Null(first.PreviousKey);
+        Assert.Equal("products/a/1.png", second!.PreviousKey);
+        var loaded = (await _repository.GetByIdAsync(product.Id, default))!;
+        Assert.Equal("products/a/2.png", loaded.ImageKey);
+        Assert.Equal(4, loaded.Quantity);
+        Assert.Equal(product.Name, loaded.Name);
+    }
+
+    [DynamoDbFact]
+    public async Task SetImageKeyAsync_MissingProduct_ReturnsNullAndDoesNotCreateIt()
+    {
+        var id = Guid.NewGuid();
+
+        Assert.Null(await _repository.SetImageKeyAsync(id, "products/x/1.png", DateTime.UtcNow, default));
+        Assert.Null(await _repository.GetByIdAsync(id, default));
+    }
 }
