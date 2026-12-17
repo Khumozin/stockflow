@@ -1,0 +1,23 @@
+{
+  "TableName": "StockFlow-StockMovements",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    { "AttributeName": "ProductId", "AttributeType": "S" },
+    { "AttributeName": "SortKey", "AttributeType": "S" },
+    { "AttributeName": "Partition", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "ProductId", "KeyType": "HASH" },
+    { "AttributeName": "SortKey", "KeyType": "RANGE" }
+  ],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "AllMovements",
+      "KeySchema": [
+        { "AttributeName": "Partition", "KeyType": "HASH" },
+        { "AttributeName": "SortKey", "KeyType": "RANGE" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "TableName": "StockFlow-Payments",
+  "BillingMode": "PAY_PER_REQUEST",
+  "AttributeDefinitions": [
+    { "AttributeName": "Id", "AttributeType": "S" },
+    { "AttributeName": "ProviderReference", "AttributeType": "S" },
+    { "AttributeName": "Partition", "AttributeType": "S" },
+    { "AttributeName": "SortKey", "AttributeType": "S" }
+  ],
+  "KeySchema": [{ "AttributeName": "Id", "KeyType": "HASH" }],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "ByProviderReference",
+      "KeySchema": [{ "AttributeName": "ProviderReference", "KeyType": "HASH" }],
+      "Projection": { "ProjectionType": "ALL" }
+    },
+    {
+      "IndexName": "AllPayments",
+      "KeySchema": [
+        { "AttributeName": "Partition", "KeyType": "HASH" },
+        { "AttributeName": "SortKey", "KeyType": "RANGE" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    }
+  ]
+}

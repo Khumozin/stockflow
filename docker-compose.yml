@@ -1,0 +1,111 @@
+# Local development stack. Copy .env.example to .env first.
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-inMemory"]
+    ports:
+      - "8000:8000"
+
+  minio:
+    image: quay.io/minio/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+
+  # One-shot: creates DynamoDB Local tables and the MinIO bucket, then exits.
+  init:
+    image: amazon/aws-cli:latest
+    entrypoint: ["/bin/sh", "/scripts/init-local.sh"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+      AWS_DEFAULT_REGION: ${AWS_REGION}
+      DYNAMODB_SERVICE_URL: http://dynamodb-local:8000
+      S3_SERVICE_URL: http://minio:9000
+      S3_BUCKET: ${S3_BUCKET}
+    volumes:
+      - ./scripts/init-local.sh:/scripts/init-local.sh:ro
+      - ./infrastructure/aws/dynamodb:/tables:ro
+    depends_on:
+      - dynamodb-local
+      - minio
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/inventory/StockFlow.Inventory.API/Dockerfile
+    environment:
+      Aws__Region: ${AWS_REGION}
+      Aws__AccessKeyId: ${AWS_ACCESS_KEY_ID}
+      Aws__SecretAccessKey: ${AWS_SECRET_ACCESS_KEY}
+      DynamoDb__ServiceUrl: http://dynamodb-local:8000
+      Internal__SigningKey: ${INTERNAL_SIGNING_KEY}
+      S3__BucketName: ${S3_BUCKET}
+      S3__ServiceUrl: ${S3_SERVICE_URL}
+      S3__PublicServiceUrl: ${S3_PUBLIC_SERVICE_URL}
+      S3__AccessKey: ${MINIO_ROOT_USER}
+      S3__SecretKey: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "5002:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: services/payment/StockFlow.Payment.API/Dockerfile
+    environment:
+      Aws__Region: ${AWS_REGION}
+      Aws__AccessKeyId: ${AWS_ACCESS_KEY_ID}
+      Aws__SecretAccessKey: ${AWS_SECRET_ACCESS_KEY}
+      DynamoDb__ServiceUrl: http://dynamodb-local:8000
+      Internal__SigningKey: ${INTERNAL_SIGNING_KEY}
+      Payments__Provider: ${PAYMENTS_PROVIDER}
+      Stitch__ClientId: ${STITCH_CLIENT_ID}
+      Stitch__ClientSecret: ${STITCH_CLIENT_SECRET}
+      Stitch__WebhookSecret: ${STITCH_WEBHOOK_SECRET}
+    ports:
+      - "5003:8080"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  bff:
+    build:
+      context: .
+      dockerfile: services/bff/StockFlow.Bff/Dockerfile
+    environment:
+      Cognito__Region: ${COGNITO_REGION}
+      Cognito__UserPoolId: ${COGNITO_USER_POOL_ID}
+      Cognito__ClientId: ${COGNITO_CLIENT_ID}
+      Services__InventoryUrl: http://inventory-service:8080
+      Services__PaymentUrl: http://payment-service:8080
+      Internal__SigningKey: ${INTERNAL_SIGNING_KEY}
+      Cors__AllowedOrigins__0: http://localhost:8080
+      Cors__AllowedOrigins__1: http://localhost:4200
+    ports:
+      - "5001:8080"
+    depends_on:
+      - inventory-service
+      - payment-service
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    volumes:
+      - ./docker/web-config.json:/usr/share/nginx/html/config.json:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      - bff
+
+volumes:
+  minio-data:
