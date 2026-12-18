@@ -3,7 +3,7 @@
 One private bucket owned by the Inventory service. No CloudFront, no public access.
 
 ```sh
-export AWS_REGION=af-south-1
+export AWS_REGION=eu-west-2
 aws s3api create-bucket --bucket stockflow-product-images \
   --create-bucket-configuration LocationConstraint=$AWS_REGION
 aws s3api put-public-access-block --bucket stockflow-product-images \

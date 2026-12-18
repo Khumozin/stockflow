@@ -83,7 +83,7 @@ public class S3ImageStorage : IImageStorage
     {
         var config = new AmazonS3Config
         {
-            RegionEndpoint = RegionEndpoint.GetBySystemName(configuration["Aws:Region"] ?? "af-south-1"),
+            RegionEndpoint = RegionEndpoint.GetBySystemName(configuration["Aws:Region"] ?? "eu-west-2"),
         };
 
         if (!string.IsNullOrWhiteSpace(serviceUrl))

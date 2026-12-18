@@ -1,6 +1,6 @@
 # Terraform: StockFlow on AWS
 
-Creates everything StockFlow needs in one AWS account and region (default `af-south-1`):
+Creates everything StockFlow needs in one AWS account and region (default `eu-west-2`):
 
 | Area | Resources |
 | --- | --- |

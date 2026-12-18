@@ -83,7 +83,7 @@ Each API has an `.http` file with example requests. Internal services accept onl
 Users sign in with a hosted Cognito page. The app never sees passwords and keeps tokens in memory only (not in `localStorage`).
 
 ```sh
-REGION=af-south-1
+REGION=eu-west-2
 POOL=$(aws cognito-idp create-user-pool --region $REGION --pool-name stockflow \
   --admin-create-user-config AllowAdminCreateUserOnly=true \
   --query UserPool.Id --output text)
@@ -107,7 +107,7 @@ aws cognito-idp admin-add-user-to-group --region $REGION --user-pool-id $POOL --
 ```
 
 Then set:
-- Web `config.json`: `COGNITO_DOMAIN` (`https://<prefix>.auth.af-south-1.amazoncognito.com`), `COGNITO_CLIENT_ID`, and the redirect and logout URIs.
+- Web `config.json`: `COGNITO_DOMAIN` (`https://<prefix>.auth.eu-west-2.amazoncognito.com`), `COGNITO_CLIENT_ID`, and the redirect and logout URIs.
 - BFF: `Cognito__Region`, `Cognito__UserPoolId`, `Cognito__ClientId`. The BFF accepts only access tokens (`token_use=access`) issued to that client. Add the production URLs to the client's callback and logout lists when you deploy.
 
 Sign-in names are plain usernames (not email addresses) because the BFF passes the username on to Inventory to record who made each stock movement.
@@ -118,7 +118,7 @@ Four on-demand tables, defined in `infrastructure/aws/dynamodb/*.json`: `StockFl
 
 ```sh
 for t in suppliers products stock-movements payments; do
-  aws dynamodb create-table --region af-south-1 --cli-input-json file://infrastructure/aws/dynamodb/$t.json
+  aws dynamodb create-table --region eu-west-2 --cli-input-json file://infrastructure/aws/dynamodb/$t.json
 done
 ```
 

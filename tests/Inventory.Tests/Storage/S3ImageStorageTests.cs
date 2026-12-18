@@ -17,7 +17,7 @@ public class S3ImageStorageTests
                 AccessKey = "AKIATEST",
                 SecretKey = "secret-test-key",
             }),
-            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Aws:Region"] = "af-south-1" }).Build());
+            new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Aws:Region"] = "eu-west-2" }).Build());
 
     [Fact]
     public async Task CreateUploadTarget_ReturnsPutUrlForTheKeyThatSignsTheContentTypeAndExpiry()

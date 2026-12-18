@@ -32,7 +32,7 @@ public static class InfrastructureServicesRegistration
     /// </summary>
     internal static AmazonDynamoDBClient CreateDynamoDbClient(IConfiguration configuration)
     {
-        var region = RegionEndpoint.GetBySystemName(configuration["Aws:Region"] ?? "af-south-1");
+        var region = RegionEndpoint.GetBySystemName(configuration["Aws:Region"] ?? "eu-west-2");
         var config = new AmazonDynamoDBConfig { RegionEndpoint = region };
 
         var serviceUrl = configuration["DynamoDb:ServiceUrl"];

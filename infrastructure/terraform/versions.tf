@@ -14,7 +14,7 @@ terraform {
   # backend "s3" {
   #   bucket       = "<your-terraform-state-bucket>"
   #   key          = "stockflow/terraform.tfstate"
-  #   region       = "af-south-1"
+  #   region       = "eu-west-2"
   #   use_lockfile = true
   #   encrypt      = true
   # }

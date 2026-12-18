@@ -39,10 +39,10 @@
         "dynamodb:ConditionCheckItem"
       ],
       "Resource": [
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-Products",
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-Suppliers",
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-StockMovements",
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-StockMovements/index/*"
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-Products",
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-Suppliers",
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-StockMovements",
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-StockMovements/index/*"
       ]
     }
   ]

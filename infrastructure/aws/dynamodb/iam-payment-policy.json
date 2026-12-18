@@ -13,8 +13,8 @@
         "dynamodb:Scan"
       ],
       "Resource": [
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-Payments",
-        "arn:aws:dynamodb:af-south-1:*:table/StockFlow-Payments/index/*"
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-Payments",
+        "arn:aws:dynamodb:eu-west-2:*:table/StockFlow-Payments/index/*"
       ]
     }
   ]

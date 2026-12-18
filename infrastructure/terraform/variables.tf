@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region for everything. Cognito, DynamoDB and S3 must all be here."
   type        = string
-  default     = "af-south-1"
+  default     = "eu-west-2"
 }
 
 variable "web_origins" {

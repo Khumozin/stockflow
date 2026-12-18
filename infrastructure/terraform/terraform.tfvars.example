@@ -1,6 +1,6 @@
 # Copy to terraform.tfvars (git-ignored) and edit.
 
-region                = "af-south-1"
+region                = "eu-west-2"
 cognito_domain_prefix = "stockflow-yourname" # must be unique in the region
 
 # Add the local origins to sign in from a local run against this real pool.
