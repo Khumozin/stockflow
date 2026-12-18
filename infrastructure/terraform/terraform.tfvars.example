@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (git-ignored) and edit.
+
+region                = "af-south-1"
+cognito_domain_prefix = "stockflow-yourname" # must be unique in the region
+
+# Add the local origins to sign in from a local run against this real pool.
+web_origins = [
+  "https://stockflow.khumo.cloud",
+  # "http://localhost:4200",
+  # "http://localhost:8080",
+]
+
+# protect_data = false # only for a throwaway environment you want to destroy

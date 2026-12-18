@@ -28,3 +28,11 @@ apps/web/public/config.local.json
 # Local data
 .data/
 minio-data/
+
+# Terraform: state can contain secrets and ids. Keep it out of Git. The lock file IS committed.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log

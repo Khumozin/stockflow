@@ -81,6 +81,23 @@ jobs:
           path: test-results
           if-no-files-found: ignore
 
+  terraform:
+    name: Terraform (format, validate)
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.12.2
+      - run: terraform fmt -check -recursive
+      # No cloud access needed: validate only checks the configuration is well formed.
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
   images:
     name: Image builds (${{ matrix.name }})
     needs: secret-scan

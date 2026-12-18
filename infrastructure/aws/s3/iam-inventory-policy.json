@@ -4,8 +4,27 @@
     {
       "Sid": "ProductImagesObjects",
       "Effect": "Allow",
-      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
       "Resource": "arn:aws:s3:::stockflow-product-images/products/*"
+    },
+    {
+      "Sid": "ListProductImages",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::stockflow-product-images",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "products/*"
+          ]
+        }
+      }
     },
     {
       "Sid": "InventoryTables",

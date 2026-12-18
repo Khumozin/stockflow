@@ -82,9 +82,8 @@ An `Application` named `stockflow-application` in the `argocd` namespace, projec
 
 ## First-time checklist
 
-- [ ] Cognito pool, groups, app client and domain, with the production callback and logout URLs
-- [ ] DynamoDB tables and S3 bucket (CORS for `https://stockflow.khumo.cloud`)
-- [ ] IAM users and policies; keys and the internal signing key in Vault
+- [ ] `terraform apply` in `infrastructure/terraform`: Cognito pool, groups, app client and domain (with the production callback and logout URLs), DynamoDB tables, S3 bucket with CORS, IAM users and policies
+- [ ] An access key per IAM user, and the internal signing key, in Vault
 - [ ] Repository secrets: `RELEASE_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `GITOPS_TOKEN`
 - [ ] Push `stockflow-gitops-config` to GitHub, fill its `REPLACE-ME` Cognito values, apply its `application.yaml`; DNS record for `stockflow.khumo.cloud`
 - [ ] `Payments__Provider=Mock` until the Stitch provider has been checked against a sandbox account

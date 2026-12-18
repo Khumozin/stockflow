@@ -74,6 +74,10 @@ The web app reads `config.json` at start-up (Cognito domain, client id, BFF URL)
 
 Each API has an `.http` file with example requests. Internal services accept only tokens minted by the BFF, so for manual calls sign an HS256 token with `iss=stockflow-bff`, `aud=stockflow-inventory` or `stockflow-payment`, and a `role` claim.
 
+## AWS with Terraform
+
+`infrastructure/terraform` creates Cognito, the four DynamoDB tables, the images bucket and the two service IAM users in one go; see its [README](infrastructure/terraform/README.md). It prints the values the app needs (user pool id, client id, domain, bucket). The sections below show the same setup with the AWS CLI, which is useful for understanding it or if you do not want Terraform.
+
 ## Cognito setup
 
 Users sign in with a hosted Cognito page. The app never sees passwords and keeps tokens in memory only (not in `localStorage`).

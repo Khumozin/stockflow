@@ -28,5 +28,8 @@ aws iam put-user-policy --user-name stockflow-inventory \
 aws iam create-access-key --user-name stockflow-inventory   # store in Vault: secret/stockflow/inventory
 ```
 
-Presigned URLs carry the signer's permissions, so the Inventory user needs `s3:PutObject` and `s3:GetObject`
-on `products/*` and nothing more.
+Presigned URLs carry the signer's permissions, so the Inventory user needs `s3:PutObject`, `s3:GetObject` and `s3:DeleteObject`
+on `products/*`, plus `s3:ListBucket` limited to that prefix. The last one matters: without it S3 answers 403 instead of 404 for a
+missing key, so confirming an upload that never happened would fail as a permissions error instead of "image not found".
+
+Terraform creates all of this for you: see `infrastructure/terraform`.
