@@ -1,5 +1,5 @@
 # Build with the repository root as context: docker build -f services/inventory/StockFlow.Inventory.API/Dockerfile .
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish services/inventory/StockFlow.Inventory.API/StockFlow.Inventory.API.csproj -c Release -o /app/publish /p:UseAppHost=false

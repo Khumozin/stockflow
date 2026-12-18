@@ -1,5 +1,5 @@
 # Build from apps/web: docker build -f apps/web/Dockerfile apps/web
-FROM node:22-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
 # The lock file is written by the npm version in package.json's packageManager; older npm cannot read it.
 RUN npm install -g npm@11.16.0
