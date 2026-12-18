@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpBackend, HttpClient } from '@angular/common/http';
 import { inject, InjectionToken, Provider, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 
@@ -25,7 +25,8 @@ const REQUIRED_KEYS: readonly (keyof AppConfig)[] = [
 
 @Service({ autoProvided: false })
 export class ConfigService implements ConfigToken {
-  readonly #http = inject(HttpClient);
+  // Bypasses interceptors: they read this config, which does not exist yet while it loads.
+  readonly #http = new HttpClient(inject(HttpBackend));
   #values: AppConfig | null = null;
 
   get values(): AppConfig {
