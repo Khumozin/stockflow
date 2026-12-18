@@ -147,9 +147,9 @@ See [docs/deployment.md](docs/deployment.md): the Argo CD GitOps layout, ingress
 - **Pull requests** (`.github/workflows/pr.yml`) run the shared checks in `checks.yml`: secret scan (Gitleaks), web lint, tests and build, .NET format, build and tests (with DynamoDB Local as a service container so the repository tests run), a NuGet vulnerability gate, and a build of all four images.
 - **Pushes to `main`** (`release.yml`) run the same checks, then semantic-release. Commits must follow [Conventional Commits](https://www.conventionalcommits.org): `feat:` makes a minor release, `fix:` a patch, `feat!:` or a `BREAKING CHANGE:` footer a major one. If a release is published, the four images are built, scanned (HIGH and CRITICAL fail the release) and pushed as `khumo/stockflow-{web,bff,inventory,payment}:v<version>`.
 - **One version for everything.** All four images share one semver tag, so one number describes the whole system and a rollback is a single revert.
-- Workflows in this repository are self-contained; they do not call the shared `workflow-templates` repository. The release workflow stops after publishing images: updating the GitOps repository with the new tag is not automated yet (see [docs/deployment.md](docs/deployment.md)).
+- Workflows in this repository are self-contained; they do not call the shared `workflow-templates` repository. After the images are pushed, an `update-gitops` job sets the new tag in the `stockflow-gitops-config` repository, and Argo CD rolls it out (see [docs/deployment.md](docs/deployment.md)).
 
-Repository secrets: `RELEASE_TOKEN` (a token that can push tags and create releases), `DOCKER_USERNAME`, `DOCKER_PASSWORD`. CI never touches AWS and needs no AWS credentials. `GITOPS_TOKEN` is only needed once the GitOps update step exists.
+Repository secrets: `RELEASE_TOKEN` (a token that can push tags and create releases), `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `GITOPS_TOKEN`. CI never touches AWS and needs no AWS credentials. `GITOPS_TOKEN` is used by the `update-gitops` job to push to the GitOps repository.
 
 ## Testing
 

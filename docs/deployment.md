@@ -2,7 +2,7 @@
 
 Target: a single-node Kubernetes cluster managed by Argo CD, secrets from HashiCorp Vault, TLS from cert-manager, public name `stockflow.khumo.cloud` (Cloudflare DNS pointing at the homelab). Manifests live in a **separate repository**, `stockflow-gitops-config`; nothing Kubernetes-specific lives here.
 
-> **Status.** The GitOps repository is scaffolded as a sibling folder, `../stockflow-gitops-config`, with its own README (Vault setup, first sync, rollback). It has not been pushed to GitHub, and the release workflow does not update it yet: a release publishes images only, and the tags are set by hand. This document describes what that repository must contain.
+> **Status.** The GitOps repository is scaffolded as a sibling folder, `../stockflow-gitops-config`, with its own README (Vault setup, first sync, rollback). It has not been pushed to GitHub yet. Once it is, the release workflow updates its image tags after each release. This document describes what that repository must contain.
 
 ## What gets deployed
 
@@ -76,15 +76,15 @@ An `Application` named `stockflow-application` in the `argocd` namespace, projec
 
 1. Merge to `main` with Conventional Commit messages.
 2. `release.yml` publishes the four images tagged `v<version>` after the checks and the Trivy scan pass.
-3. Set the four image tags to `v<version>` in the GitOps repository (by hand today) and let Argo CD sync. Roll back by reverting that commit.
+3. The `update-gitops` job (only after all four images are pushed) checks out `khumozin/stockflow-gitops-config` with `GITOPS_TOKEN`, sets each Deployment's image to `khumo/stockflow-<name>:v<version>` with `yq`, and pushes `chore(release): stockflow v<version>` as `github-actions[bot]`. Argo CD syncs from there. If the tags already match, nothing is committed. Roll back by reverting that commit in the GitOps repository.
 
-Automating step 3 means a job that checks out the GitOps repository with a `GITOPS_TOKEN` secret, sets each Deployment's image with `yq` and pushes. It is left out on purpose until that repository exists.
+`GITOPS_TOKEN` must be able to push to `main` of the GitOps repository (a fine-grained token with Contents: read and write on that repository only). If `main` is protected, allow the token's owner to bypass the pull request rule.
 
 ## First-time checklist
 
 - [ ] Cognito pool, groups, app client and domain, with the production callback and logout URLs
 - [ ] DynamoDB tables and S3 bucket (CORS for `https://stockflow.khumo.cloud`)
 - [ ] IAM users and policies; keys and the internal signing key in Vault
-- [ ] Repository secrets: `RELEASE_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`
+- [ ] Repository secrets: `RELEASE_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `GITOPS_TOKEN`
 - [ ] Push `stockflow-gitops-config` to GitHub, fill its `REPLACE-ME` Cognito values, apply its `application.yaml`; DNS record for `stockflow.khumo.cloud`
 - [ ] `Payments__Provider=Mock` until the Stitch provider has been checked against a sandbox account

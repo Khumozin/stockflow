@@ -81,3 +81,36 @@ jobs:
           push: true
           tags: ${{ env.IMAGE }}
           cache-from: type=gha,scope=${{ matrix.name }}
+
+  update-gitops:
+    name: Update GitOps repository
+    # Runs only when every image was pushed, so the cluster is never pointed at a tag that does not exist.
+    needs: [release, publish]
+    if: needs.release.outputs.new_release_published == 'true'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.release.outputs.new_release_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: khumozin/stockflow-gitops-config
+          token: ${{ secrets.GITOPS_TOKEN }}
+          ref: main
+      - name: Point every Deployment at the new version
+        run: |
+          # yq is preinstalled on GitHub's ubuntu runners.
+          for name in web bff inventory payment; do
+            yq -i '(select(.kind == "Deployment") | .spec.template.spec.containers[0].image) = "khumo/stockflow-'"$name"':v'"$VERSION"'"' "dev/$name.yaml"
+          done
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "Already at v$VERSION, nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore(release): stockflow v$VERSION"
+          # Someone may have pushed by hand since the checkout.
+          git pull --rebase origin main
+          git push origin HEAD:main
