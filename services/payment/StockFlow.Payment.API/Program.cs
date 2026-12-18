@@ -1,6 +1,7 @@
 using StockFlow.Payment.API.Middlewares;
 using StockFlow.Payment.API.Security;
 using StockFlow.Payment.Application;
+using StockFlow.Payment.Application.Contracts.Identity;
 using StockFlow.Payment.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,8 @@ builder.Configuration.AddJsonFile("/vault/secrets/appsettings.Secrets.json", opt
 
 builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddInternalAuthentication(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

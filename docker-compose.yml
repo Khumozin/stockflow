@@ -70,9 +70,14 @@ services:
       DynamoDb__ServiceUrl: http://dynamodb-local:8000
       Internal__SigningKey: ${INTERNAL_SIGNING_KEY}
       Payments__Provider: ${PAYMENTS_PROVIDER}
-      Stitch__ClientId: ${STITCH_CLIENT_ID}
-      Stitch__ClientSecret: ${STITCH_CLIENT_SECRET}
-      Stitch__WebhookSecret: ${STITCH_WEBHOOK_SECRET}
+      Payments__Mock__DelaySeconds: ${PAYMENTS_MOCK_DELAY_SECONDS:-5}
+      Payments__Stitch__ClientId: ${STITCH_CLIENT_ID}
+      Payments__Stitch__ClientSecret: ${STITCH_CLIENT_SECRET}
+      Payments__Stitch__WebhookSecret: ${STITCH_WEBHOOK_SECRET}
+      Payments__Stitch__RedirectUri: ${STITCH_REDIRECT_URI}
+      Payments__Stitch__Beneficiary__Name: ${STITCH_BENEFICIARY_NAME}
+      Payments__Stitch__Beneficiary__BankId: ${STITCH_BENEFICIARY_BANK_ID}
+      Payments__Stitch__Beneficiary__AccountNumber: ${STITCH_BENEFICIARY_ACCOUNT_NUMBER}
     ports:
       - "5003:8080"
     depends_on:

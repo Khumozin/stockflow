@@ -2,9 +2,45 @@
 # Internal services only accept tokens minted by the BFF. For local testing, create a JWT
 # (HS256, iss=stockflow-bff, aud=stockflow-payment, role=Admin) signed with Internal:SigningKey.
 @token = <internal-jwt>
+@paymentId = <payment-id>
 
 GET {{host}}/health/live
 
 ###
 
 GET {{host}}/health/ready
+
+###
+
+GET {{host}}/api/payments
+Authorization: Bearer {{token}}
+
+###
+
+# Starts a payment. With Payments:Provider=Mock it settles on its own after a few seconds;
+# an invoiceReference containing FAIL simulates a failure.
+POST {{host}}/api/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "supplierId": "00000000-0000-0000-0000-000000000001",
+  "supplierName": "Acme",
+  "invoiceReference": "INV-001",
+  "amount": 1250.50
+}
+
+###
+
+# Re-checks a payment with the provider and returns its verified status.
+POST {{host}}/api/payments/{{paymentId}}/refresh
+Authorization: Bearer {{token}}
+
+###
+
+# Stitch webhook. Needs valid svix-id, svix-timestamp and svix-signature headers, so a hand-made
+# request is rejected with 400. That is the point.
+POST {{host}}/webhooks/stitch
+Content-Type: application/json
+
+{ "data": { "id": "pir_example" } }
