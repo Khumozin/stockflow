@@ -1,0 +1,9 @@
+# Findings accepted on purpose. Each needs a reason and a way to know when to delete it.
+#
+# busybox in the nginx Alpine image (apps/web). Alpine's advisory says r35/r33/r32 fix these, but Alpine v3.24 does not
+# publish those builds yet, so `apk upgrade` cannot install them. The affected code is busybox's wget (FTP resume),
+# httpd and the ifs shell parser. The image runs only nginx, has no busybox httpd/wget use, and runs as non-root.
+# REMOVE these lines when `apk policy busybox` in the image shows r35 or newer (the scan will then pass without them).
+CVE-2026-124747
+CVE-2026-140044
+CVE-2026-38754

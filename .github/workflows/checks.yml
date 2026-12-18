@@ -1,0 +1,106 @@
+# Shared checks. Called by pr.yml and release.yml so both run exactly the same thing.
+name: Checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  web:
+    name: Web (lint, test, build)
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Use the npm version the lock file was written with
+        run: npm install -g npm@11.16.0
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false --coverage
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-coverage
+          path: apps/web/coverage
+          if-no-files-found: ignore
+
+  dotnet:
+    name: .NET (format, build, test)
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    services:
+      # Lets the repository tests run instead of skipping. Needs no real AWS credentials.
+      dynamodb-local:
+        image: amazon/dynamodb-local:latest
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: "**/*.csproj"
+      - run: dotnet restore StockFlow.sln
+      - run: dotnet format StockFlow.sln --verify-no-changes --no-restore
+      - run: dotnet build StockFlow.sln -c Release --no-restore
+      - run: dotnet test StockFlow.sln -c Release --no-build --collect:"XPlat Code Coverage" --results-directory ./test-results
+      - name: Fail on vulnerable NuGet packages
+        run: |
+          dotnet list StockFlow.sln package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages found"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dotnet-test-results
+          path: test-results
+          if-no-files-found: ignore
+
+  images:
+    name: Image builds (${{ matrix.name }})
+    needs: secret-scan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: stockflow-web, context: apps/web, dockerfile: apps/web/Dockerfile }
+          - { name: stockflow-bff, context: ., dockerfile: services/bff/StockFlow.Bff/Dockerfile }
+          - { name: stockflow-inventory, context: ., dockerfile: services/inventory/StockFlow.Inventory.API/Dockerfile }
+          - { name: stockflow-payment, context: ., dockerfile: services/payment/StockFlow.Payment.API/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build (not pushed) so a broken Dockerfile fails the pull request
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
