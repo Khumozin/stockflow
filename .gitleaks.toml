@@ -1,0 +1,10 @@
+title = "StockFlow gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Dummy JWT signing keys used only by the test projects"
+paths = [
+  '''tests/(Bff|Inventory|Payment)\.Tests/.*\.cs$''',
+]
