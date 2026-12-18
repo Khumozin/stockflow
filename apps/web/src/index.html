@@ -2,12 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Web</title>
+  <title>StockFlow</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <style>
+    /* Shown until Angular has bootstrapped, then faded out by main.ts. Plain CSS so it paints before any bundle loads. */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      background: #ffffff;
+      color: #0a0a0a;
+      font-family: system-ui, sans-serif;
+      transition: opacity 300ms ease;
+    }
+    #splash.splash-hide { opacity: 0; pointer-events: none; }
+    #splash .splash-name { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+    #splash .splash-bar {
+      width: 8rem; height: 3px; border-radius: 3px; overflow: hidden;
+      background: rgba(127, 127, 127, 0.25);
+    }
+    #splash .splash-bar::after {
+      content: ''; display: block; width: 40%; height: 100%; background: currentColor;
+      animation: splash-slide 1.1s ease-in-out infinite;
+    }
+    @keyframes splash-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-color-scheme: dark) { #splash { background: #0a0a0a; color: #fafafa; } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash { transition: none; }
+      #splash .splash-bar::after { animation: none; width: 100%; }
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" role="status" aria-label="Loading StockFlow">
+    <span class="splash-name">StockFlow</span>
+    <span class="splash-bar" aria-hidden="true"></span>
+  </div>
   <app-root></app-root>
 </body>
 </html>

@@ -32,18 +32,6 @@ public class StockController : ControllerBase
         await Task.WhenAll(movementsTask, productsTask);
 
         var products = productsTask.Result.ToDictionary(p => p.Id);
-        return Ok(movementsTask.Result.Select(m => new StockMovementResponse
-        {
-            Id = m.Id,
-            ProductId = m.ProductId,
-            Type = m.Type,
-            Quantity = m.Quantity,
-            QuantityAfter = m.QuantityAfter,
-            Reason = m.Reason,
-            CreatedByName = m.CreatedByName,
-            CreatedAt = m.CreatedAt,
-            ProductName = products.TryGetValue(m.ProductId, out var p) ? p.Name : "Deleted product",
-            Sku = products.TryGetValue(m.ProductId, out var q) ? q.Sku : string.Empty,
-        }).ToList());
+        return Ok(movementsTask.Result.Select(m => StockMovementResponse.From(m, products)).ToList());
     }
 }

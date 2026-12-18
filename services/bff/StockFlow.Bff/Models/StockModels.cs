@@ -33,4 +33,23 @@ public class StockMovementResponse : InventoryStockMovement
 {
     public string ProductName { get; set; } = string.Empty;
     public string Sku { get; set; } = string.Empty;
+
+    /// <summary>Adds the product's name and SKU to a movement. Movements for deleted products still show.</summary>
+    public static StockMovementResponse From(InventoryStockMovement movement, IReadOnlyDictionary<Guid, InventoryProduct> products)
+    {
+        products.TryGetValue(movement.ProductId, out var product);
+        return new StockMovementResponse
+        {
+            Id = movement.Id,
+            ProductId = movement.ProductId,
+            Type = movement.Type,
+            Quantity = movement.Quantity,
+            QuantityAfter = movement.QuantityAfter,
+            Reason = movement.Reason,
+            CreatedByName = movement.CreatedByName,
+            CreatedAt = movement.CreatedAt,
+            ProductName = product?.Name ?? "Deleted product",
+            Sku = product?.Sku ?? string.Empty,
+        };
+    }
 }
