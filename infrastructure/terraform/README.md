@@ -15,6 +15,8 @@ It does **not** create: access keys, users in the Cognito pool, Kubernetes or Va
 
 ## Use
 
+The AWS identity that runs Terraform needs permission to create these resources. [terraform-user-policy.json](terraform-user-policy.json) is a scoped inline policy for that. It assumes the default `StockFlow-*` table names, the service user names above, and the bucket `stockflow-product-images-7k3q`, so change the bucket ARN in it to match `images_bucket_name`.
+
 ```sh
 cd infrastructure/terraform
 cp terraform.tfvars.example terraform.tfvars   # set cognito_domain_prefix (must be unique) and web_origins
