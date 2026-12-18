@@ -140,7 +140,7 @@ The .NET images use Microsoft's chiseled Ubuntu base (no shell, non-root). The w
 
 ## Homelab deployment
 
-See [docs/deployment.md](docs/deployment.md): the Argo CD GitOps layout, ingress paths, Vault paths and the settings each service needs. The GitOps repository (`stockflow-gitops-config`) is separate and is not part of this repository.
+See [docs/deployment.md](docs/deployment.md): the Argo CD GitOps layout, ingress paths, Vault paths and the settings each service needs. The GitOps repository (`stockflow-gitops-config`) is separate and is not part of this repository; it is scaffolded next to it and has its own README.
 
 ## CI/CD
 

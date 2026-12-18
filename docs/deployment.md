@@ -2,7 +2,7 @@
 
 Target: a single-node Kubernetes cluster managed by Argo CD, secrets from HashiCorp Vault, TLS from cert-manager, public name `stockflow.khumo.cloud` (Cloudflare DNS pointing at the homelab). Manifests live in a **separate repository**, `stockflow-gitops-config`; nothing Kubernetes-specific lives here.
 
-> **Status.** The GitOps repository has **not** been created yet, and the release workflow does not update it. This document is the contract that repository must satisfy. Until it exists, a release publishes images only; set the tags by hand.
+> **Status.** The GitOps repository is scaffolded as a sibling folder, `../stockflow-gitops-config`, with its own README (Vault setup, first sync, rollback). It has not been pushed to GitHub, and the release workflow does not update it yet: a release publishes images only, and the tags are set by hand. This document describes what that repository must contain.
 
 ## What gets deployed
 
@@ -39,7 +39,7 @@ Non-secret settings come from a ConfigMap as `Section__Key` variables.
 | bff | `Cors__AllowedOrigins__0` | `https://stockflow.khumo.cloud` |
 | inventory | `Aws__Region`, `S3__BucketName`, `S3__PublicServiceUrl` | region, `stockflow-product-images`, empty for AWS |
 | payment | `Aws__Region`, `Payments__Provider` | region, `Mock` or `Stitch` |
-| payment (Stitch) | `Payments__Stitch__RedirectUri`, `Payments__Stitch__Beneficiary__Name`, `__BankId`, `__AccountNumber` | see [payments.md](payments.md) |
+| payment (Stitch) | `Payments__Stitch__RedirectUri` | `https://stockflow.khumo.cloud/payments` |
 | web (`config.json`) | `APP_BFF_API_URL`, `COGNITO_DOMAIN`, `COGNITO_CLIENT_ID`, `COGNITO_REDIRECT_URI`, `COGNITO_LOGOUT_URI` | public values only |
 
 Leave `DynamoDb__ServiceUrl` and `S3__ServiceUrl` unset on AWS.
@@ -53,7 +53,7 @@ Create one KV entry, one policy and one Kubernetes auth role per service, bound 
 | KV path | Keys |
 | --- | --- |
 | `secret/stockflow/inventory` | `Aws.AccessKeyId`, `Aws.SecretAccessKey`, `Internal.SigningKey` |
-| `secret/stockflow/payment` | `Aws.AccessKeyId`, `Aws.SecretAccessKey`, `Internal.SigningKey`, `Payments.Stitch.ClientId`, `.ClientSecret`, `.WebhookSecret` |
+| `secret/stockflow/payment` | `Aws.AccessKeyId`, `Aws.SecretAccessKey`, `Internal.SigningKey`, `Payments.Stitch.ClientId`, `.ClientSecret`, `.WebhookSecret`, `.Beneficiary.Name`, `.BankId`, `.AccountNumber` (the receiving bank account is kept in Vault, not a ConfigMap) |
 | `secret/stockflow/bff` | `Internal.SigningKey` |
 
 `Internal.SigningKey` must be identical in all three and at least 32 characters. Rotating it means updating all three and restarting. Pod annotations: `vault.hashicorp.com/agent-inject: "true"`, `role: stockflow-<service>-role`, and a template for `appsettings.Secrets.json` that writes the nested JSON, for example for Payment:
@@ -86,5 +86,5 @@ Automating step 3 means a job that checks out the GitOps repository with a `GITO
 - [ ] DynamoDB tables and S3 bucket (CORS for `https://stockflow.khumo.cloud`)
 - [ ] IAM users and policies; keys and the internal signing key in Vault
 - [ ] Repository secrets: `RELEASE_TOKEN`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`
-- [ ] GitOps repository with the manifests above; DNS record for `stockflow.khumo.cloud`
+- [ ] Push `stockflow-gitops-config` to GitHub, fill its `REPLACE-ME` Cognito values, apply its `application.yaml`; DNS record for `stockflow.khumo.cloud`
 - [ ] `Payments__Provider=Mock` until the Stitch provider has been checked against a sandbox account
