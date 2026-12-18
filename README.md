@@ -67,7 +67,7 @@ cd apps/web && npm ci && npm start                                # :4200
 The services need `Internal__SigningKey` (32+ characters, the same value everywhere) and, for the BFF, the `Cognito__*` settings. Or run everything in containers:
 
 ```sh
-docker compose up --build        # web :8080, BFF :5001, Inventory :5002, Payment :5003, MinIO :9000/:9001
+docker compose up --build        # web :8080 (set WEB_PORT or BFF_PORT in .env if a port is taken), BFF :5001, Inventory :5002, Payment :5003, MinIO :9000/:9001
 ```
 
 The web app reads `config.json` at start-up (Cognito domain, client id, BFF URL). In Compose it comes from `docker/web-config.json`; for `npm start` edit `apps/web/public/config.json`. No secrets belong in either.

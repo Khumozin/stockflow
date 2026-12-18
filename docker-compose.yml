@@ -71,13 +71,13 @@ services:
       Internal__SigningKey: ${INTERNAL_SIGNING_KEY}
       Payments__Provider: ${PAYMENTS_PROVIDER}
       Payments__Mock__DelaySeconds: ${PAYMENTS_MOCK_DELAY_SECONDS:-5}
-      Payments__Stitch__ClientId: ${STITCH_CLIENT_ID}
-      Payments__Stitch__ClientSecret: ${STITCH_CLIENT_SECRET}
-      Payments__Stitch__WebhookSecret: ${STITCH_WEBHOOK_SECRET}
-      Payments__Stitch__RedirectUri: ${STITCH_REDIRECT_URI}
-      Payments__Stitch__Beneficiary__Name: ${STITCH_BENEFICIARY_NAME}
-      Payments__Stitch__Beneficiary__BankId: ${STITCH_BENEFICIARY_BANK_ID}
-      Payments__Stitch__Beneficiary__AccountNumber: ${STITCH_BENEFICIARY_ACCOUNT_NUMBER}
+      Payments__Stitch__ClientId: ${STITCH_CLIENT_ID:-}
+      Payments__Stitch__ClientSecret: ${STITCH_CLIENT_SECRET:-}
+      Payments__Stitch__WebhookSecret: ${STITCH_WEBHOOK_SECRET:-}
+      Payments__Stitch__RedirectUri: ${STITCH_REDIRECT_URI:-}
+      Payments__Stitch__Beneficiary__Name: ${STITCH_BENEFICIARY_NAME:-}
+      Payments__Stitch__Beneficiary__BankId: ${STITCH_BENEFICIARY_BANK_ID:-}
+      Payments__Stitch__Beneficiary__AccountNumber: ${STITCH_BENEFICIARY_ACCOUNT_NUMBER:-}
     ports:
       - "5003:8080"
     depends_on:
@@ -98,7 +98,7 @@ services:
       Cors__AllowedOrigins__0: http://localhost:8080
       Cors__AllowedOrigins__1: http://localhost:4200
     ports:
-      - "5001:8080"
+      - "${BFF_PORT:-5001}:8080"
     depends_on:
       - inventory-service
       - payment-service
@@ -110,7 +110,7 @@ services:
     volumes:
       - ./docker/web-config.json:/usr/share/nginx/html/config.json:ro
     ports:
-      - "8080:8080"
+      - "${WEB_PORT:-8080}:8080"
     depends_on:
       - bff
 
